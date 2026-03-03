@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8/3 Rực Rỡ - Lemon Edition</title>
+
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍋</text></svg>">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Quicksand:wght@400;600&display=swap"
+        rel="stylesheet">
+   
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        :root {
+            --primary-yellow: #f8e71c;
+            --soft-yellow: #fffde7;
+            --lemon-green: #cddc39;
+            --dark-orange: #f57c00;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #fffde7 0%, #fff9c4 100%);
+            font-family: 'Quicksand', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+        }
+
+        /* Hiệu ứng vật thể rơi - Luôn tồn tại */
+        .falling-item {
+            position: fixed;
+            top: -10%;
+            user-select: none;
+            pointer-events: none;
+            z-index: 1;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+
+            100% {
+                transform: translateY(110vh) rotate(360deg) scale(0.8);
+            }
+        }
+
+        /* Container chính - Cố định vị trí */
+        .card-container {
+            width: 90%;
+            max-width: 450px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            padding: 30px 20px;
+            border-radius: 40px 10px 40px 10px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            z-index: 10;
+            position: relative;
+            border: 3px solid var(--primary-yellow);
+        }
+
+        /* Nội dung có thể thay đổi - Áp dụng animation vào đây thay vì container */
+        .content-wrapper {
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .fade-in {
+            animation: fadeInContent 0.6s ease-out forwards;
+        }
+
+        @keyframes fadeInContent {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Box chứa ảnh */
+        .image-box {
+            width: 100%;
+            height: 250px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 20px;
+            background: #fff;
+            border: 4px dashed var(--lemon-green);
+        }
+
+        .image-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* Tiêu đề và nội dung */
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            color: var(--dark-orange);
+            font-size: clamp(1.8rem, 5vw, 2.2rem);
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #5d4037;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 25px;
+            min-height: 85px;
+            font-weight: 500;
+        }
+
+        /* Nút bấm vàng chanh */
+        .btn-next {
+            background-color: var(--primary-yellow);
+            color: #5d4037;
+            border: none;
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 0 auto;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 0px #c5b500;
+        }
+
+        .btn-next:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0px #c5b500;
+        }
+
+        /* Decor mờ */
+        .decor-item {
+            position: absolute;
+            opacity: 0.2;
+            z-index: -1;
+            color: var(--primary-yellow);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Decor góc cố định -->
+    <i data-lucide="sun" class="decor-item" style="top: 5%; right: 5%; width: 100px; height: 100px;"></i>
+    <i data-lucide="citrus" class="decor-item" style="bottom: 5%; left: 5%; width: 80px; height: 80px;"></i>
+
+    <div class="card-container">
+        <div id="contentWrapper" class="content-wrapper">
+            <div class="image-box">
+                <img id="displayImg" src="anh1.gif" alt="8/3 Lemon">
+            </div>
+            <h1 id="title">Chào tia nắng nhỏ...</h1>
+            <p id="message">Nhân ngày 8/3, chúc em luôn rạng rỡ và tươi mới như quả chanh mọng nước này nhé! 🍋✨</p>
+        </div>
+
+        <button class="btn-next" onclick="nextStep()">
+            <span id="btnText">Tiếp tục nè</span> <i data-lucide="smile"></i>
+        </button>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        let currentStep = 0;
+
+        const story = [
+            {
+                title: "Năng lượng tích cực",
+                message: "Cảm ơn em vì luôn mang đến nụ cười và sự ấm áp cho anh như ánh mặt trời vậy.",
+                img: "anh2.gif",
+                btnText: "Xem tiếp nào..."
+            },
+            {
+                title: "Tươi tắn mỗi ngày",
+                message: "Dù cuộc sống có 'chua' như chanh, hãy cứ thêm đường để tạo nên một ly nước chanh tuyệt vời nhất em nhé!",
+                img: "anh3.gif",
+                btnText: "Hì hì..."
+            },
+            {
+                title: "Điều đặc biệt",
+                message: "Chúc cô gái của anh 8/3 tràn đầy sức sống, luôn tự tin tỏa sáng theo cách riêng của mình.",
+                img: "anh4.gif",
+                btnText: "Sắp xong rồi"
+            },
+            {
+                title: "Happy 8/3!",
+                message: "Chúc em một ngày 8/3 thật bình yên và ngập tràn yêu thương. Anh mong mỗi nụ cười của em đều xuất phát từ hạnh phúc thật sự – vì em xứng đáng với những điều tuyệt vời nhất",
+                img: "anh6.gif",
+                btnText: "Lời cuối nè"
+            },
+            {
+                title: "Yêu em thật nhiều!",
+                message: "Hãy luôn là bông hoa hướng dương rực rỡ nhất nhé. Chúc em có ngày 8/3 thật vui vẻ! 🌻💛",
+                img: "anh7.gif",
+                btnText: "Bắt đầu lại"
+            }
+        ];
+
+        function nextStep() {
+            const wrapper = document.getElementById('contentWrapper');
+            const img = document.getElementById('displayImg');
+
+            // Chỉ làm mờ nội dung bên trong, khung container và icon rơi vẫn giữ nguyên
+            wrapper.style.opacity = '0';
+            wrapper.style.transform = 'translateY(-5px)';
+
+            setTimeout(() => {
+                if (currentStep >= story.length) {
+                    currentStep = 0;
+                }
+
+                const data = story[currentStep];
+                document.getElementById('title').innerText = data.title;
+                document.getElementById('message').innerText = data.message;
+                img.src = data.img;
+                document.getElementById('btnText').innerText = data.btnText;
+
+                currentStep++;
+
+                // Hiện nội dung lại mượt mà
+                wrapper.style.opacity = '1';
+                wrapper.style.transform = 'translateY(0)';
+            }, 300);
+
+            // Bắn thêm icon khi nhấn cho sinh động
+            for (let i = 0; i < 8; i++) createFallingItem();
+        }
+
+        function createFallingItem() {
+            const items = ['🍋', '🌻', '✨', '☀️', '🐝', '🌼'];
+            const item = document.createElement('div');
+            item.classList.add('falling-item');
+            item.innerHTML = items[Math.floor(Math.random() * items.length)];
+
+            const startX = Math.random() * window.innerWidth;
+            const size = Math.random() * 20 + 20;
+            const duration = Math.random() * 3 + 4;
+
+            item.style.left = startX + 'px';
+            item.style.fontSize = size + 'px';
+            item.style.animationDuration = duration + 's';
+            item.style.opacity = Math.random() * 0.7 + 0.3;
+
+            document.body.appendChild(item);
+
+            setTimeout(() => {
+                item.remove();
+            }, duration * 1000);
+        }
+
+        // Khởi tạo icon rơi liên tục ngay từ đầu
+        function startFalling() {
+            setInterval(createFallingItem, 450);
+        }
+
+        window.onload = () => {
+            startFalling();
+            // Tạo sẵn một số icon để màn hình không bị trống lúc mới vào
+            for (let i = 0; i < 15; i++) {
+                setTimeout(createFallingItem, i * 100);
+            }
+        };
+    </script>
+</body>
+
+</html>
